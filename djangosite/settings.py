@@ -9,13 +9,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = 'django-insecure-2+@35nqn9@4p#l@*flvr=&u=s0zh)yil(j$#03^i-u^e5yirf@'
 
-DEBUG = True
+DEBUG = False
 
-ALLOWED_HOSTS = [
-    "localhost",
-    "127.0.0.1",
-    ".vercel.app",
-]
+ALLOWED_HOSTS = ['AnwinJohny.pythonanywhere.com', '127.0.0.1', 'localhost']
 
 
 # ---------------------------------------------------------------
@@ -143,3 +139,4 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # Prints e-mails (password reset, payment confirmation) in the terminal.
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 DEFAULT_FROM_EMAIL = 'events@college.edu'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
