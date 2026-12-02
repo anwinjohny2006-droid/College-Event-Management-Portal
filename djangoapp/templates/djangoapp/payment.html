@@ -1,0 +1,54 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}Payment – {{ event.title }}{% endblock %}
+{% block content %}
+<h1>Complete your payment</h1>
+<p class="muted">Step 2 of 2 — pay ₹{{ event.fee|floatformat:"-2" }} to confirm your seat.</p>
+
+<div class="pay-layout">
+    <div class="card">
+        <div class="demo-note">🧪 Demo payment gateway — no real money is charged. Test card: 4242 4242 4242 4242, any future expiry, any 3-digit CVV. Test UPI: test@okbank.</div>
+        <form method="POST" id="paymentForm" novalidate>
+            {% csrf_token %}
+            <div class="method-tabs">
+                {% for value, label in form.fields.method.choices %}
+                <label><input type="radio" name="method" value="{{ value }}" {% if form.method.value == value or not form.method.value and value == 'UPI' %}checked{% endif %}>{{ label }}</label>
+                {% endfor %}
+            </div>
+            {{ form.method.errors }}
+
+            <div class="method-panel" data-method="UPI">
+                <div class="form-group"><label for="id_upi_id">UPI ID</label>{{ form.upi_id }}{{ form.upi_id.errors }}</div>
+            </div>
+
+            <div class="method-panel" data-method="CARD">
+                <div class="form-grid">
+                    <div class="form-group full"><label for="id_card_number">Card number</label>{{ form.card_number }}{{ form.card_number.errors }}</div>
+                    <div class="form-group full"><label for="id_card_name">Name on card</label>{{ form.card_name }}{{ form.card_name.errors }}</div>
+                    <div class="form-group"><label for="id_expiry">Expiry (MM/YY)</label>{{ form.expiry }}{{ form.expiry.errors }}</div>
+                    <div class="form-group"><label for="id_cvv">CVV</label>{{ form.cvv }}{{ form.cvv.errors }}</div>
+                </div>
+            </div>
+
+            <div class="method-panel" data-method="NETBANKING">
+                <div class="form-group"><label for="id_bank">Bank</label>{{ form.bank }}{{ form.bank.errors }}</div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-amber">Pay ₹{{ event.fee|floatformat:"-2" }}</button>
+                <a href="{% url 'dashboard' %}" class="btn btn-ghost">Pay later</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Order summary</h2>
+        <ul class="info-list">
+            <li><span>Participant</span><b>{{ reg.name }}</b></li>
+            <li><span>Event</span><b>{{ event.title }}</b></li>
+            <li><span>Date</span><b>{{ event.event_date|date:"d M Y" }}</b></li>
+            <li><span>Venue</span><b>{{ event.venue }}</b></li>
+        </ul>
+        <div class="order-total"><span>Total</span><span>₹{{ event.fee|floatformat:"-2" }}</span></div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% if pg.paginator.count %}
+<nav class="pagination pagination-mini" aria-label="Pagination">
+    {% if pg.has_previous %}<a href="?{{ param }}={{ pg.previous_page_number }}&{{ keep }}={{ keep_val }}#{{ anchor }}">&laquo; Prev</a>{% else %}<span class="gap">&laquo; Prev</span>{% endif %}
+    {% for n in pg.paginator.page_range %}
+        {% if n == pg.number %}<span class="current">{{ n }}</span>
+        {% else %}<a href="?{{ param }}={{ n }}&{{ keep }}={{ keep_val }}#{{ anchor }}">{{ n }}</a>{% endif %}
+    {% endfor %}
+    {% if pg.has_next %}<a href="?{{ param }}={{ pg.next_page_number }}&{{ keep }}={{ keep_val }}#{{ anchor }}">Next &raquo;</a>{% else %}<span class="gap">Next &raquo;</span>{% endif %}
+    <span class="info">Showing {{ pg.start_index }}–{{ pg.end_index }} of {{ pg.paginator.count }}</span>
+</nav>
+{% endif %}

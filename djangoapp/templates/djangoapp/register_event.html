@@ -1,0 +1,41 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}Register – {{ event.title }}{% endblock %}
+{% block content %}
+<div class="detail-grid" style="grid-template-columns:1.6fr 1fr">
+    <div class="card">
+        <h1>Register for {{ event.title }}</h1>
+        <p class="muted">Step 1 of {% if event.is_free %}1{% else %}2{% endif %} — your details{% if not event.is_free %} · Step 2 is payment{% endif %}</p>
+
+        <form method="POST" enctype="multipart/form-data" id="registrationForm" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors.0 }}</div>{% endif %}
+            <div class="form-grid">
+                <div class="form-group"><label for="{{ form.name.id_for_label }}">Name</label>{{ form.name }}<div class="help">Fetched automatically from your account.</div>{{ form.name.errors }}</div>
+                <div class="form-group"><label for="{{ form.email.id_for_label }}">Email</label>{{ form.email }}{{ form.email.errors }}</div>
+                <div class="form-group"><label for="{{ form.phone.id_for_label }}">Phone</label>{{ form.phone }}{{ form.phone.errors }}</div>
+                <div class="form-group"><label for="{{ form.department.id_for_label }}">Department</label>{{ form.department }}{{ form.department.errors }}</div>
+                <div class="form-group"><label for="{{ form.gender.id_for_label }}">Gender</label>{{ form.gender }}{{ form.gender.errors }}</div>
+                <div class="form-group"><label for="{{ form.photo.id_for_label }}">Your photo</label>{{ form.photo }}
+                    <div class="help">JPG, PNG or WEBP · max 2 MB. Shown on your dashboard.</div>{{ form.photo.errors }}
+                    <img id="photoPreview" class="photo-preview" alt="Photo preview"></div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-amber">{% if event.is_free %}Confirm registration{% else %}Continue to payment →{% endif %}</button>
+                <a href="{% url 'event_detail' event.pk %}" class="btn btn-ghost">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Event summary</h2>
+        <ul class="info-list">
+            <li><span>Event</span><b>{{ event.title }}</b></li>
+            <li><span>Category</span><b>{{ event.category.name }}</b></li>
+            <li><span>Date</span><b>{{ event.event_date|date:"d M Y" }}</b></li>
+            <li><span>Time</span><b>{{ event.start_time|time:"g:i A" }}</b></li>
+            <li><span>Venue</span><b>{{ event.venue }}</b></li>
+            <li><span>Fee</span><b>{% if event.is_free %}FREE{% else %}₹{{ event.fee|floatformat:"-2" }}{% endif %}</b></li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

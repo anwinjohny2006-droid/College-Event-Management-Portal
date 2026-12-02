@@ -1,0 +1,25 @@
+{% extends 'djangoapp/admin_base.html' %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<div class="card" style="max-width:820px;margin:0 auto">
+    <h1>{{ heading }}</h1>
+    <form method="POST" id="adminForm" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors.0 }}</div>{% endif %}
+        <div class="form-grid">
+            {% for field in form %}
+            <div class="form-group {% if field.name == 'description' or field.name == 'title' %}full{% endif %}">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}
+                {{ field.errors }}
+            </div>
+            {% endfor %}
+        </div>
+        <div class="form-actions">
+            <button class="btn btn-amber" type="submit">Save</button>
+            <a class="btn btn-ghost" href="{{ cancel_url|default:'/manage/events/' }}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

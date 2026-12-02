@@ -1,0 +1,22 @@
+{% extends 'djangoapp/auth_base.html' %}
+{% block title %}Sign up{% endblock %}
+{% block heading %}Create Your Account{% endblock %}
+{% block content %}
+<h2>Student registration</h2>
+<form method="POST" enctype="multipart/form-data" id="signupForm" novalidate data-check-url="{% url 'api_check_username' %}">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors.0 }}</div>{% endif %}
+    {% for field in form %}
+    <div class="form-group">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.name == 'username' %}<div id="usernameStatus" class="help"></div>{% endif %}
+        {% if field.name == 'photo' %}<img id="photoPreview" class="photo-preview" alt="Photo preview">{% endif %}
+        {% if field.help_text and field.name != 'username' %}<div class="help">{{ field.help_text|safe }}</div>{% endif %}
+        {{ field.errors }}
+    </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-block">Create Account</button>
+</form>
+{% endblock %}
+{% block links %}<p>Already have an account? <a href="{% url 'login' %}">Login</a></p>{% endblock %}

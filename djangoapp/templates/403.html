@@ -1,0 +1,11 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}Access denied{% endblock %}
+{% block content %}
+<div class="card confirm-box">
+    <div class="big">🔒</div>
+    <h1>Access denied</h1>
+    <p class="muted">You do not have permission to view this page.
+       Only administrators can add, edit or delete events; students can browse events, register and pay.</p>
+    <a class="btn" href="{% url 'home' %}">Back to Home</a>
+</div>
+{% endblock %}

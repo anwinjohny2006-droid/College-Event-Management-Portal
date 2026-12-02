@@ -1,0 +1,41 @@
+{% extends 'djangoapp/admin_base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-title">
+    <div><h1>Welcome, {{ user.username }}</h1><p>Manage events, participants and payments.</p></div>
+    <a class="btn btn-amber" href="{% url 'admin_event_add' %}">＋ Add event</a>
+</div>
+
+<div class="grid grid-4">
+    <a class="card stat stat-link" href="{% url 'admin_events' %}"><strong>{{ n_events }}</strong><span>Total events ({{ n_upcoming }} upcoming)</span><em>View events →</em></a>
+    <a class="card stat stat-link green" href="{% url 'admin_registrations' %}?status=active"><strong>{{ n_regs }}</strong><span>Active registrations</span><em>View registrations →</em></a>
+    <a class="card stat stat-link amber" href="{% url 'admin_registrations' %}?status=PENDING"><strong>{{ n_pending }}</strong><span>Awaiting payment</span><em>View pending →</em></a>
+    <a class="card stat stat-link red" href="{% url 'admin_payments' %}"><strong>₹{{ revenue|floatformat:"-2" }}</strong><span>Revenue collected</span><em>View payments →</em></a>
+</div>
+
+<div class="grid grid-2" style="margin-top:22px;align-items:start">
+    <div class="card" id="upcoming-events">
+        <h2>Upcoming events</h2>
+        <div class="table-wrap" style="box-shadow:none">
+        <table class="data"><thead><tr><th>Date</th><th>Event</th><th>Seats</th></tr></thead><tbody>
+        {% for e in upcoming %}
+            <tr><td>{{ e.event_date|date:"d M" }}</td><td><a href="{% url 'admin_event_edit' e.pk %}">{{ e.title }}</a></td><td>{{ e.taken }}/{{ e.capacity }}</td></tr>
+        {% empty %}<tr><td colspan="3" class="empty">No upcoming events. Add one!</td></tr>{% endfor %}
+        </tbody></table></div>
+        {% include 'djangoapp/_mini_pagination.html' with pg=upcoming param='ev_page' keep='reg_page' keep_val=recent_regs.number anchor='upcoming-events' %}
+        <p style="margin-bottom:0"><a href="{% url 'admin_events' %}?show=upcoming">All events →</a> · <a href="{% url 'admin_calendar' %}">Open calendar →</a></p>
+    </div>
+    <div class="card" id="latest-registrations">
+        <h2>Latest registrations</h2>
+        <div class="table-wrap" style="box-shadow:none">
+        <table class="data"><thead><tr><th></th><th>Name</th><th>Event</th><th>Status</th></tr></thead><tbody>
+        {% for r in recent_regs %}
+            <tr><td><img class="thumb" src="{% url 'registration_photo' r.pk %}" alt=""></td><td>{{ r.name }}</td><td>{{ r.event.title }}</td>
+                <td><span class="badge {% if r.status == 'CONFIRMED' %}badge-green{% elif r.status == 'PENDING' %}badge-yellow{% else %}badge-red{% endif %}">{{ r.get_status_display }}</span></td></tr>
+        {% empty %}<tr><td colspan="4" class="empty">No registrations yet.</td></tr>{% endfor %}
+        </tbody></table></div>
+        {% include 'djangoapp/_mini_pagination.html' with pg=recent_regs param='reg_page' keep='ev_page' keep_val=upcoming.number anchor='latest-registrations' %}
+        <p style="margin-bottom:0"><a href="{% url 'admin_registrations' %}">All registrations →</a></p>
+    </div>
+</div>
+{% endblock %}

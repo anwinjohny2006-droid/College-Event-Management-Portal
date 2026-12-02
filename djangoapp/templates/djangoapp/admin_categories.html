@@ -1,0 +1,19 @@
+{% extends 'djangoapp/admin_base.html' %}
+{% block title %}Categories{% endblock %}
+{% block content %}
+<div class="page-title"><div><h1>Categories</h1><p>Group events (Gaming, Sports, Cultural …).</p></div></div>
+<div class="grid grid-2" style="align-items:start;grid-template-columns:1.4fr 1fr">
+    <div class="table-wrap"><table class="data">
+        <thead><tr><th>Icon</th><th>Name</th><th>Description</th><th>Events</th><th>Actions</th></tr></thead><tbody>
+        {% for c in categories %}
+        <tr><td style="font-size:1.4rem">{{ c.icon }}</td><td><b>{{ c.name }}</b></td><td>{{ c.description }}</td><td>{{ c.n }}</td>
+            <td><div class="actions"><a class="btn btn-sm" href="{% url 'admin_category_edit' c.pk %}">Edit</a>
+                <a class="btn btn-sm btn-danger" href="{% url 'admin_category_delete' c.pk %}">Delete</a></div></td></tr>
+        {% empty %}<tr><td colspan="5" class="empty">No categories.</td></tr>{% endfor %}
+    </tbody></table></div>
+    <div class="card"><h2>Add category</h2>
+        <form method="POST" novalidate>{% csrf_token %}
+            {% for field in form %}<div class="form-group" style="margin-bottom:12px"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}
+            <button class="btn btn-amber" type="submit">Add</button></form></div>
+</div>
+{% endblock %}

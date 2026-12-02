@@ -1,0 +1,15 @@
+{% extends 'djangoapp/admin_base.html' %}
+{% block title %}Delete {{ what }}{% endblock %}
+{% block content %}
+<div class="card confirm-box">
+    <div class="big">⚠️</div>
+    <h1>Delete {{ what }}?</h1>
+    <p>You are about to delete <strong>{{ title }}</strong>.</p>
+    <p class="field-error" style="font-size:.95rem">{{ warning }}</p>
+    <form method="POST" class="btn-row" style="justify-content:center;margin-top:18px">
+        {% csrf_token %}
+        {% if not blocked %}<button class="btn btn-danger" type="submit">Yes, delete</button>{% endif %}
+        <a class="btn btn-ghost" href="{{ back }}">Cancel</a>
+    </form>
+</div>
+{% endblock %}

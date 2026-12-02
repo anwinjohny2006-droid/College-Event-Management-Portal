@@ -1,0 +1,18 @@
+{% extends 'djangoapp/admin_base.html' %}
+{% block title %}Payments{% endblock %}
+{% block content %}
+<div class="page-title">
+    <div><h1>Payments</h1><p>Total collected: <b>₹{{ total|floatformat:"-2" }}</b></p></div>
+    <a class="btn btn-amber" href="{% url 'admin_payments_csv' %}">⬇ Export CSV</a>
+</div>
+<div class="table-wrap"><table class="data">
+    <thead><tr><th>Receipt</th><th>Participant</th><th>Event</th><th>Amount</th><th>Method</th><th>Transaction ID</th><th>Status</th><th>Paid on</th></tr></thead><tbody>
+    {% for p in payments %}
+    <tr><td><a href="{% url 'receipt' p.pk %}">{{ p.receipt_no }}</a></td><td>{{ p.registration.name }}</td><td>{{ p.registration.event.title }}</td>
+        <td>₹{{ p.amount }}</td><td>{{ p.get_method_display }}</td><td><code>{{ p.transaction_id }}</code></td>
+        <td><span class="badge {% if p.status == 'PAID' %}badge-green{% else %}badge-grey{% endif %}">{{ p.get_status_display }}</span></td>
+        <td>{{ p.paid_at|date:"d M Y, g:i A" }}</td></tr>
+    {% empty %}<tr><td colspan="8" class="empty">No payments yet.</td></tr>{% endfor %}
+</tbody></table></div>
+{% include 'djangoapp/_pagination.html' %}
+{% endblock %}

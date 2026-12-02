@@ -1,0 +1,26 @@
+{% extends 'djangoapp/admin_base.html' %}
+{% block title %}Calendar{% endblock %}
+{% block content %}
+<div class="page-title">
+    <div><h1>Event Calendar</h1><p>Click “+” on any date to add an event on that day. Click an event to edit it.</p></div>
+    <a class="btn btn-amber" href="{% url 'admin_event_add' %}">＋ Add event</a>
+</div>
+<div class="tabs"><a href="{% url 'admin_events' %}">List view</a><a class="on" href="{% url 'admin_calendar' %}">Calendar view</a></div>
+
+<div class="cal-nav">
+    <a class="btn btn-sm" href="?month={{ prev }}">← Previous</a>
+    <h2 style="margin:0">{{ month_label }} <span class="badge badge-blue">{{ event_count }} event{{ event_count|pluralize }}</span></h2>
+    <a class="btn btn-sm" href="?month={{ next }}">Next →</a>
+</div>
+
+<div class="cal">
+    {% for d in weekdays %}<div class="dow">{{ d }}</div>{% endfor %}
+    {% for week in weeks %}{% for day in week %}
+    <div class="day {% if not day.in_month %}out{% endif %} {% if day.is_today %}today{% endif %}">
+        <div class="num"><span>{{ day.date.day }}</span>
+            {% if day.in_month %}<a class="add" title="Add event on {{ day.date|date:'d M Y' }}" href="{% url 'admin_event_add' %}?date={{ day.date|date:'Y-m-d' }}">+</a>{% endif %}</div>
+        {% for e in day.events %}<a class="ev" href="{% url 'admin_event_edit' e.pk %}" title="{{ e.title }} – {{ e.start_time|time:'g:i A' }}">{{ e.start_time|time:"g:i A" }} {{ e.title }}</a>{% endfor %}
+    </div>
+    {% endfor %}{% endfor %}
+</div>
+{% endblock %}

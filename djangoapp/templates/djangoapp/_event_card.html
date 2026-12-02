@@ -1,0 +1,23 @@
+{# expects `ev` (an Event); optional `my_event_ids` #}
+<article class="event-card">
+    <div class="top">
+        <h4><a href="{% url 'event_detail' ev.pk %}">{{ ev.title }}</a></h4>
+        <span class="badge badge-blue">{{ ev.category.icon }} {{ ev.category.name }}</span>
+    </div>
+    <div class="meta">
+        <span>📅 {{ ev.event_date|date:"D, d M Y" }} · {{ ev.start_time|time:"g:i A" }}</span>
+        <span>📍 {{ ev.venue }}</span>
+        <span>⏳ Register by {{ ev.registration_deadline|date:"d M" }}</span>
+    </div>
+    <div class="seats-bar"><i style="width:{% widthratio ev.seats_taken ev.capacity 100 %}%" {% if ev.seats_left < 5 %}class="low"{% endif %}></i></div>
+    <div class="foot">
+        <div class="price">{% if ev.is_free %}FREE{% else %}₹{{ ev.fee|floatformat:"-2" }}{% endif %} <small>· {{ ev.seats_left }} seats left</small></div>
+        {% if ev.pk in my_event_ids %}
+            <a class="btn btn-sm btn-ghost" href="{% url 'dashboard' %}">Registered ✓</a>
+        {% elif ev.registration_open %}
+            <a class="btn btn-sm" href="{% url 'event_detail' ev.pk %}">Register</a>
+        {% else %}
+            <span class="badge badge-grey">{{ ev.closed_reason }}</span>
+        {% endif %}
+    </div>
+</article>

@@ -1,0 +1,47 @@
+{% extends 'djangoapp/admin_base.html' %}
+{% block title %}Events{% endblock %}
+{% block content %}
+<div class="page-title">
+    <div><h1>Manage Events</h1><p>Create, edit and delete events. Students can only view and register.</p></div>
+    <a class="btn btn-amber" href="{% url 'admin_event_add' %}">＋ Add event</a>
+</div>
+<div class="tabs"><a class="on" href="{% url 'admin_events' %}">List view</a><a href="{% url 'admin_calendar' %}">Calendar view</a></div>
+
+<form class="card filters" method="get">
+    <div class="form-group grow"><label for="q">Search</label><input class="form-control" id="q" name="q" value="{{ f.q|default:'' }}" placeholder="Title, venue…"></div>
+    <div class="form-group"><label for="category">Category</label>
+        <select class="form-control" id="category" name="category"><option value="">All</option>
+        {% for c in categories %}<option value="{{ c.pk }}" {% if f.category == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+    <div class="form-group"><label for="from">From</label><input class="form-control" type="date" id="from" name="from" value="{{ f.from|default:'' }}"></div>
+    <div class="form-group"><label for="to">To</label><input class="form-control" type="date" id="to" name="to" value="{{ f.to|default:'' }}"></div>
+    <div class="form-group"><label for="show">Show</label>
+        <select class="form-control" id="show" name="show"><option value="all" {% if f.show != 'upcoming' %}selected{% endif %}>All dates</option><option value="upcoming" {% if f.show == 'upcoming' %}selected{% endif %}>Upcoming only</option></select></div>
+    <button class="btn" type="submit">Filter</button>
+</form>
+
+<div class="table-wrap" style="margin-top:20px">
+<table class="data">
+    <thead><tr><th>Date</th><th>Time</th><th>Event</th><th>Category</th><th>Venue</th><th>Fee</th><th>Seats</th><th>Deadline</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for g in groups %}{% for e in g.events %}
+        <tr>
+            <td><b>{{ e.event_date|date:"d M Y" }}</b>{% if e.event_date < today %} <span class="badge badge-grey">past</span>{% endif %}</td>
+            <td>{{ e.start_time|time:"g:i A" }}</td>
+            <td><b>{{ e.title }}</b></td>
+            <td>{{ e.category.icon }} {{ e.category.name }}</td>
+            <td>{{ e.venue }}</td>
+            <td>{% if e.is_free %}Free{% else %}₹{{ e.fee|floatformat:"-2" }}{% endif %}</td>
+            <td>{{ e.seats_taken }}/{{ e.capacity }}</td>
+            <td>{{ e.registration_deadline|date:"d M" }}</td>
+            <td><div class="actions">
+                <a class="btn btn-sm btn-ghost" href="{% url 'admin_registrations' %}?event={{ e.pk }}">Participants</a>
+                <a class="btn btn-sm" href="{% url 'admin_event_edit' e.pk %}">Edit</a>
+                <a class="btn btn-sm btn-danger" href="{% url 'admin_event_delete' e.pk %}">Delete</a></div></td>
+        </tr>
+    {% endfor %}{% empty %}
+        <tr><td colspan="9" class="empty">No events match. <a href="{% url 'admin_event_add' %}">Add one</a>.</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div>
+{% include 'djangoapp/_pagination.html' %}
+{% endblock %}

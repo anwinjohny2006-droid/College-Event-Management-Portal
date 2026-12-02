@@ -1,0 +1,27 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Account{% endblock %} | College Events</title>
+    <link rel="stylesheet" href="{% static 'djangoapp/site.css' %}">
+</head>
+<body>
+{% include 'djangoapp/_messages.html' %}
+<div class="auth-wrap">
+    <div class="auth-box">
+        <div class="auth-head">
+            <div class="auth-logo">CEP</div>
+            <h1>{% block heading %}{% endblock %}</h1>
+            <p class="muted">College Event Management Portal</p>
+        </div>
+        <div class="card">
+            {% block content %}{% endblock %}
+        </div>
+        <div class="auth-links">{% block links %}{% endblock %}<a href="{% url 'home' %}">← Back to Home</a></div>
+    </div>
+</div>
+<script src="{% static 'djangoapp/app.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

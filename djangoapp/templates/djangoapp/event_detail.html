@@ -1,0 +1,40 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}{{ event.title }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'upcoming_events' %}">← All events</a></p>
+<div class="detail-grid">
+    <div class="card">
+        <span class="badge badge-blue">{{ event.category.icon }} {{ event.category.name }}</span>
+        <h1 style="margin-top:10px">{{ event.title }}</h1>
+        <p>{{ event.description|default:"Details will be announced soon."|linebreaksbr }}</p>
+        <ul class="info-list">
+            <li><span>Date</span><b>{{ event.event_date|date:"l, d F Y" }}</b></li>
+            <li><span>Time</span><b>{{ event.start_time|time:"g:i A" }}</b></li>
+            <li><span>Venue</span><b>{{ event.venue }}</b></li>
+            <li><span>Registration closes</span><b>{{ event.registration_deadline|date:"d F Y" }}</b></li>
+            <li><span>Seats left</span><b>{{ event.seats_left }} of {{ event.capacity }}</b></li>
+        </ul>
+    </div>
+    <div class="card">
+        <div class="price" style="font-size:2rem">{% if event.is_free %}FREE{% else %}₹{{ event.fee|floatformat:"-2" }}{% endif %}</div>
+        <p class="muted">Registration fee per participant</p>
+        {% if user.is_authenticated and user.is_staff or user.is_superuser %}
+            <a class="btn btn-block" href="{% url 'admin_event_edit' event.pk %}">Edit this event</a>
+        {% elif registration and registration.status == 'CONFIRMED' %}
+            <p><span class="badge badge-green">You are registered ✓</span></p>
+            <a class="btn btn-block" href="{% url 'dashboard' %}">Go to my dashboard</a>
+        {% elif registration and registration.status == 'PENDING' %}
+            <p><span class="badge badge-yellow">Payment pending</span></p>
+            <a class="btn btn-amber btn-block" href="{% url 'resume_payment' registration.pk %}">Complete payment</a>
+        {% elif event.registration_open %}
+            {% if user.is_authenticated %}
+                <a class="btn btn-amber btn-block" href="{% url 'register_event' event.pk %}">Register now</a>
+            {% else %}
+                <a class="btn btn-amber btn-block" href="{% url 'login' %}?next={{ request.path }}">Login to register</a>
+            {% endif %}
+        {% else %}
+            <span class="btn btn-block disabled">{{ event.closed_reason }}</span>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

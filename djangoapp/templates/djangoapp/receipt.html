@@ -1,0 +1,36 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}Receipt {{ pay.receipt_no }}{% endblock %}
+{% block content %}
+<div class="receipt">
+    <div class="receipt-head">
+        <div><h1>Payment Receipt</h1><p class="muted" style="margin:2px 0 0">College Event Management Portal</p></div>
+        <div style="text-align:right">
+            {% if pay.status == 'PAID' %}<span class="paid-stamp">PAID</span>{% else %}<span class="badge badge-red">{{ pay.get_status_display }}</span>{% endif %}
+            <p style="margin:8px 0 0"><b>{{ pay.receipt_no }}</b></p>
+        </div>
+    </div>
+
+    <div class="receipt-person">
+        <img class="thumb thumb-lg" src="{% url 'registration_photo' reg.pk %}" alt="{{ reg.name }}">
+        <div><h2 style="margin:0">{{ reg.name }}</h2><div class="muted">{{ reg.email }} · {{ reg.phone }}</div>
+            <div class="muted">{{ reg.get_department_display }}</div></div>
+    </div>
+
+    <table>
+        <tr><td>Event</td><td>{{ event.title }} ({{ event.category.name }})</td></tr>
+        <tr><td>Date &amp; time</td><td>{{ event.event_date|date:"d M Y" }}, {{ event.start_time|time:"g:i A" }}</td></tr>
+        <tr><td>Venue</td><td>{{ event.venue }}</td></tr>
+        <tr><td>Transaction ID</td><td>{{ pay.transaction_id }}</td></tr>
+        <tr><td>Payment method</td><td>{{ pay.get_method_display }}{% if pay.reference %} · {{ pay.reference }}{% endif %}</td></tr>
+        <tr><td>Paid on</td><td>{{ pay.paid_at|date:"d M Y, g:i A" }}</td></tr>
+        <tr class="total"><td>Amount paid</td><td>{% if pay.amount == 0 %}FREE{% else %}₹{{ pay.amount }}{% endif %}</td></tr>
+    </table>
+    <p class="muted center" style="margin-top:18px;font-size:.85rem">Please show this receipt at the venue. This is a computer-generated receipt.</p>
+</div>
+
+<div class="btn-row no-print" style="justify-content:center;margin-top:22px">
+    <a class="btn btn-amber" href="{% url 'receipt_csv' pay.pk %}">⬇ Download receipt (CSV)</a>
+    <button class="btn" type="button" onclick="window.print()">🖨 Print / Save as PDF</button>
+    <a class="btn btn-ghost" href="{% if user.is_staff or user.is_superuser %}{% url 'admin_payments' %}{% else %}{% url 'dashboard' %}{% endif %}">Back</a>
+</div>
+{% endblock %}

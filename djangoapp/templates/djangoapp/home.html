@@ -1,0 +1,50 @@
+{% extends 'djangoapp/base.html' %}
+{% block title %}Home | College Event Management Portal{% endblock %}
+{% block content %}
+
+<header class="hero">
+    <p class="eyebrow">WELCOME TO OUR CAMPUS</p>
+    <h1>College Event Management Portal</h1>
+    <p class="lead">Discover campus events, register in minutes, pay online and download your receipt —
+       from gaming tournaments to sports championships.</p>
+    <div class="btn-row" style="justify-content:center">
+        <a href="{% url 'upcoming_events' %}" class="btn btn-amber">Explore Events</a>
+        {% if not user.is_authenticated %}<a href="{% url 'signup' %}" class="btn btn-ghost" style="color:#fff;border-color:#fff">Create account</a>{% endif %}
+    </div>
+    <div class="stats-strip">
+        <div><strong>{{ stats.events }}</strong><span>Upcoming events</span></div>
+        <div><strong>{{ stats.categories }}</strong><span>Categories</span></div>
+        <div><strong>{{ stats.students }}</strong><span>Students registered</span></div>
+    </div>
+</header>
+
+<div class="section-head"><h2>Explore Our Events</h2><p>Pick a category and join in.</p></div>
+<div class="grid grid-3">
+    {% for c in categories %}
+    <a class="card feature" href="{% url 'upcoming_events' %}?category={{ c.pk }}" style="text-decoration:none;color:inherit">
+        <div class="ico">{{ c.icon }}</div>
+        <h3>{{ c.name }} Events</h3>
+        <p>{{ c.description|default:"Join the fun and compete." }}</p>
+        <p style="margin-top:8px"><span class="badge badge-blue">{{ c.n }} upcoming</span></p>
+    </a>
+    {% empty %}
+    <div class="card empty">No categories yet.</div>
+    {% endfor %}
+</div>
+
+{% if next_event %}
+<section class="next-event">
+    <p class="eyebrow">NEXT UP</p>
+    <h2>{{ next_event.category.name }} — {{ next_event.title }}</h2>
+    <p>{{ next_event.event_date|date:"d F Y" }} &nbsp;|&nbsp; {{ next_event.start_time|time:"g:i A" }} &nbsp;|&nbsp; {{ next_event.venue }}</p>
+    <a href="{% url 'event_detail' next_event.pk %}" class="btn btn-amber">View &amp; Register</a>
+</section>
+{% endif %}
+
+{% if featured %}
+<div class="section-head"><h2>Coming Soon</h2></div>
+<div class="grid grid-3">
+    {% for ev in featured %}{% include 'djangoapp/_event_card.html' %}{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

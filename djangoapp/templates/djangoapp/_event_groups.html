@@ -1,0 +1,13 @@
+{% for g in groups %}
+<section class="date-group">
+    <div class="date-heading">
+        <div class="date-chip"><b>{{ g.date|date:"d" }}</b><small>{{ g.date|date:"M" }}</small></div>
+        <div><h3>{{ g.date|date:"l" }}</h3><span>{{ g.date|date:"d F Y" }} · {{ g.events|length }} event{{ g.events|length|pluralize }}</span></div>
+    </div>
+    <div class="grid grid-auto">
+        {% for ev in g.events %}{% include 'djangoapp/_event_card.html' %}{% endfor %}
+    </div>
+</section>
+{% empty %}
+<div class="card empty"><h3>No events found</h3><p>Try changing the search or filters.</p></div>
+{% endfor %}

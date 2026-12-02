@@ -1,0 +1,36 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin{% endblock %} | College Events</title>
+    <link rel="stylesheet" href="{% static 'djangoapp/site.css' %}">
+</head>
+<body>
+{% with url=request.resolver_match.url_name %}
+<nav class="navbar admin-navbar">
+    <a class="brand" href="{% url 'admin_dashboard' %}">College<span>Events</span><span class="admin-tag">ADMIN</span></a>
+    <button class="nav-toggle" type="button" aria-label="Menu" id="navToggle">☰</button>
+    <div class="nav-links" id="navLinks">
+        <a href="{% url 'admin_dashboard' %}" {% if url == 'admin_dashboard' %}class="active"{% endif %}>Dashboard</a>
+        <a href="{% url 'admin_events' %}" {% if 'event' in url %}class="active"{% endif %}>Events</a>
+        <a href="{% url 'admin_categories' %}" {% if 'categor' in url %}class="active"{% endif %}>Categories</a>
+        <a href="{% url 'admin_registrations' %}" {% if 'registration' in url %}class="active"{% endif %}>Registrations</a>
+        <a href="{% url 'admin_payments' %}" {% if 'payment' in url %}class="active"{% endif %}>Payments</a>
+        <a href="{% url 'home' %}">View Site</a>
+        <form action="{% url 'logout' %}" method="POST">{% csrf_token %}<button type="submit" class="linklike">Logout</button></form>
+    </div>
+</nav>
+{% endwith %}
+
+{% include 'djangoapp/_messages.html' %}
+
+<main class="page">
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="footer"><p>College Event Management Portal · Admin Panel</p></footer>
+<script src="{% static 'djangoapp/app.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,48 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}College Event Management Portal{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'djangoapp/site.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<nav class="navbar">
+    <a class="brand" href="{% url 'home' %}">College<span>Events</span></a>
+    <button class="nav-toggle" type="button" aria-label="Menu" id="navToggle">☰</button>
+    <div class="nav-links" id="navLinks">
+        <a href="{% url 'home' %}" {% if request.resolver_match.url_name == 'home' %}class="active"{% endif %}>Home</a>
+        <a href="{% url 'upcoming_events' %}" {% if request.resolver_match.url_name == 'upcoming_events' %}class="active"{% endif %}>Events</a>
+        <a href="{% url 'contact' %}" {% if request.resolver_match.url_name == 'contact' %}class="active"{% endif %}>Contact</a>
+        {% if user.is_authenticated %}
+            {% if user.is_staff or user.is_superuser %}
+                <a href="{% url 'admin_dashboard' %}" class="nav-cta">Admin Panel</a>
+            {% else %}
+                <a href="{% url 'dashboard' %}" class="nav-cta">My Dashboard</a>
+            {% endif %}
+            <form action="{% url 'logout' %}" method="POST">{% csrf_token %}<button type="submit" class="linklike">Logout ({{ user.username }})</button></form>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+            <a href="{% url 'signup' %}" class="nav-cta">Sign up</a>
+        {% endif %}
+    </div>
+</nav>
+
+{% include 'djangoapp/_messages.html' %}
+
+<main class="page {% block page_class %}{% endblock %}">
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+    <p><strong>College Event Management Portal</strong></p>
+    <p>events@college.edu · Student Activity Center</p>
+    <p>© {% now "Y" %} All rights reserved.</p>
+</footer>
+
+<script src="{% static 'djangoapp/app.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
